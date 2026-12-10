@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - '????-??-??/index.html'
+      - 'index.html'
       - '.github/workflows/verify-public-edition.yml'
   workflow_dispatch:
 permissions:
@@ -21,7 +21,6 @@ jobs:
           python3 - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
-          from urllib.parse import urlsplit
           from urllib.request import urlopen
           import hashlib
           import re
