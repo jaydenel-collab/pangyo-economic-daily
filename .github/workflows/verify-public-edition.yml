@@ -66,7 +66,8 @@ jobs:
               for path in (short + "/", date + "/", ""):
                   doc = document(get(path))
                   if (doc.meta.get("og:url") != base + path or doc.meta.get("og:image") != image
-                          or doc.meta.get("og:title") != expected.meta["og:title"] or dateline not in "".join(doc.text)):
+                          or doc.meta.get("og:title") != expected.meta["og:title"] or dateline not in "".join(doc.text)
+                          or " ".join("".join(doc.text).split()) != " ".join("".join(expected.text).split())):
                       raise ValueError("Different edition or sharing metadata at " + path)
               for file in {filename, "cover.png"}:
                   cover = get(date + "/" + file)
