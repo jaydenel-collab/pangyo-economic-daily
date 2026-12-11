@@ -32,8 +32,11 @@ jobs:
                   super().__init__()
                   self.meta = {}
                   self.text = []
+                  self.images = set()
               def handle_starttag(self, tag, attrs):
                   attrs = dict(attrs)
+                  if tag == "img" and attrs.get("src", "").startswith(base):
+                      self.images.add(attrs["src"][len(base):])
                   if tag == "meta" and "property" in attrs:
                       self.meta[attrs["property"]] = attrs.get("content", "")
               def handle_data(self, data):
@@ -69,6 +72,14 @@ jobs:
                           or doc.meta.get("og:title") != expected.meta["og:title"] or dateline not in "".join(doc.text)
                           or " ".join("".join(doc.text).split()) != " ".join("".join(expected.text).split())):
                       raise ValueError("Different edition or sharing metadata at " + path)
+              for asset in expected.images:
+                  if not asset.startswith(date + "/") or ".." in asset or get(asset) != Path(asset).read_bytes():
+                      raise ValueError("Edition illustration or chart mismatch: " + asset)
+              import xml.etree.ElementTree as ET
+              if Path("feed.xml").exists():
+                  feed = get("feed.xml")
+                  if ET.fromstring(feed).findtext("./channel/item/guid") != base + short + "/" or feed != Path("feed.xml").read_bytes():
+                      raise ValueError("RSS does not contain the current public issue")
               for file in {filename, "cover.png"}:
                   cover = get(date + "/" + file)
                   if cover[:8] != bytes.fromhex("89504e470d0a1a0a") or hashlib.sha256(cover).digest() != fingerprint:
